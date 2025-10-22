@@ -33,15 +33,126 @@ A high-performance RESTful API built with FastAPI to extract named entities (lik
     "message": "Welcome to the Financial NER API!"
   }
 
-  2. Extract Entities
+# Financial NER API
 
-Endpoint: /extract-entities
+## 2. Extract Entities
 
-Method: POST
+* **Endpoint:** `/extract-entities`
+* **Method:** `POST`
+* **Description:** Accepts a block of text and returns a list of identified named entities.
 
-Description: Accepts a block of text and returns a list of identified named entities.
-
-Request Body:
+### Request Body
+```json
 {
   "text": "Your financial text here..."
 }
+```
+
+### Response Body (Success - 200 OK)
+```json
+{
+  "entities": [
+    {
+      "text": "Apple Inc.",
+      "label": "ORG",
+      "start_char": 0,
+      "end_char": 10
+    },
+    {
+      "text": "$25 billion",
+      "label": "MONEY",
+      "start_char": 38,
+      "end_char": 49
+    }
+  ]
+}
+```
+
+### Response Body (Validation Error - 422 Unprocessable Entity)
+```json
+{
+  "detail": [ /* Pydantic validation error details */ ]
+}
+```
+
+## Project Structure
+```
+.
+├── app                           # Main application source code
+│   ├── __init__.py
+│   ├── main.py                   # FastAPI app instance and endpoints
+│   ├── models                    # Pydantic models for validation
+│   │   ├── __init__.py
+│   │   └── ner.py
+│   └── services                  # Business logic and ML interaction
+│       ├── __init__.py
+│       └── ner_service.py
+├── model_artifacts/              # Stores downloaded/trained model files (ignored by Git)
+│   └── .gitkeep
+├── notebooks/                    # Jupyter notebooks for experimentation (ignored by Git)
+│   └── .gitkeep
+├── .env                          # For environment variables (ignored by Git)
+├── .gitignore                    # Specifies files/folders for Git to ignore
+├── Dockerfile                    # Instructions to build the Docker image
+├── README.md                     # This file
+├── requirements.txt              # Python package dependencies
+└── venv/                         # Python virtual environment (ignored by Git)
+```
+
+## Setup and Usage Instructions
+
+### Prerequisites
+
+* Python 3.11+
+* Git
+* Docker & Docker Desktop (running)
+* A virtual environment tool (`venv`)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/pragyan2905/financial-ner-api.git
+cd financial-ner-api
+```
+
+### 2. Create and Activate Virtual Environment
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+```bash
+pip install -r requirements.txt
+# Note: The 'en_core_web_sm' spacy model might still be listed but isn't used by the transformer.
+```
+
+### 4. Run Locally (Development Server)
+
+This command starts the API using Uvicorn with auto-reload enabled.
+```bash
+uvicorn app.main:app --reload
+```
+
+* Access the API at `http://127.0.0.1:8000`.
+* Access interactive documentation at `http://127.0.0.1:8000/docs`.
+
+### 5. Build the Docker Image
+
+This command builds the container image using the `Dockerfile`.
+```bash
+docker build -t financial-ner-api .
+```
+
+### 6. Run the Application using Docker
+
+This command starts a container from the image and maps the internal port 8000 to your machine's port 8000.
+```bash
+docker run -p 8000:8000 financial-ner-api
+```
+
+* Access the containerized API at `http://127.0.0.1:8000`.
+* Access interactive documentation at `http://127.0.0.1:8000/docs`.
+
+### (Optional) Setting up `.env`
+
+If you later add features requiring API keys or secrets, create a `.env` file in the root directory and add them (e.g., `API_KEY="your_key"`). Ensure `.env` is in your `.gitignore`. The application structure is ready to load these if needed using libraries like `python-dotenv`.
